@@ -3,7 +3,7 @@
 # on the host.
 #
 # Usage:
-#   tools/nro-builder/build.sh [--clean] [--update-submodules] [--send]
+#   docker/build.sh [--clean] [--update-submodules] [--send]
 #
 # Note: Keep this folder named something like tools/nro-builder rather than
 # tools/builder so .gitignore's build*/ patterns don't swallow it.
