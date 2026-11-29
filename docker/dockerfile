@@ -1,0 +1,19 @@
+# The devkitA64 toolchain the CI workflow builds with, plus Ninja for fast
+# incremental builds and ccache so compiled objects survive a wiped build
+# directory or branch switch. Used through build.sh, which mounts the repo
+# at /src and the cache at /ccache.
+FROM devkitpro/devkita64:latest
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ccache \
+ && rm -rf /var/lib/apt/lists/*
+
+# Read by CMake when it first configures a build directory.
+ENV CMAKE_GENERATOR=Ninja \
+    CMAKE_C_COMPILER_LAUNCHER=ccache \
+    CMAKE_CXX_COMPILER_LAUNCHER=ccache \
+    CCACHE_DIR=/ccache \
+    CCACHE_MAXSIZE=5G \
+    CCACHE_BASEDIR=/src \
+    CCACHE_COMPILERCHECK=content \
+    HOME=/tmp
