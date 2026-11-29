@@ -146,8 +146,8 @@ To avoid installing and manage devkitPro and the dependencies on your machine, t
 docker/build.sh [--clean] [--update-submodules] [--send]
 ```
 
-The first run builds the image, which holds the same devkitA64 toolchain the release workflow uses, plus ninja and ccache.
-The first build takes longer but after that only what you changed is compiled.
+The first run builds the docker image, which holds the devkitA64 toolchain, plus ninja and ccache.
+This means the first build takes longer but after that only what you changed is compiled.
 
 The output will be found in `build/ezremote-client.nro`. Add `--send` to send it straight to the console over `nxlink` (enable it in the Network options) and follow its log.
 
