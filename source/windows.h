@@ -191,12 +191,15 @@ namespace Windows
     }
 
     void Init();
+    void HandleArgv(char* argv);
     void HandleWindowInput(u64 pad);
     void MainWindow();
     void HandleImeInput();
     void ExecuteActions();
     void ResetImeCallbacks();
     void SetModalMode(bool modal);
+
+    void OpenLocalItem(DirEntry item);
 
     void SingleValueImeCallback(int ime_result);
     void MultiValueImeCallback(int ime_result);

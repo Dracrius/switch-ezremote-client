@@ -321,6 +321,90 @@ namespace FS
         return out;
     }
 
+    DirEntry PathDir(const std::string &ppath, int *err)
+    {
+        DirEntry entry;
+        memset(&entry, 0, sizeof(DirEntry));
+        *err = 0;
+
+        if (ppath.empty() || (!FileExists(ppath) && !FolderExists(ppath)))
+        {
+            *err = 1;
+            return entry;
+        }
+
+        std::string path = ppath;
+        if (path.rfind("sdmc:", 0) == 0)
+        {
+            path.erase(0, 5);
+        }
+
+        while (path.size() > 1 && hasEndSlash(path.c_str()))
+        {
+            path.pop_back();
+        }
+
+        if (path.empty())
+        {
+            path = "/";
+        }
+
+        struct stat file_stat = {0};
+        if (stat(path.c_str(), &file_stat) != 0)
+        {
+            *err = 1;
+            return entry;
+        }
+
+        entry.selectable = true;
+        snprintf(entry.path, sizeof(entry.path), "%s", path.c_str());
+
+        if (path == "/")
+        {
+            snprintf(entry.directory, sizeof(entry.directory), "/");
+            snprintf(entry.name, sizeof(entry.name), "/");
+        }
+        else
+        {
+            size_t slash_pos = path.find_last_of('/');
+            if (slash_pos == std::string::npos)
+            {
+                snprintf(entry.directory, sizeof(entry.directory), "/");
+                snprintf(entry.name, sizeof(entry.name), "%s", path.c_str());
+            }
+            else
+            {
+                std::string dir = (slash_pos == 0) ? "/" : path.substr(0, slash_pos);
+                snprintf(entry.directory, sizeof(entry.directory), "%s", dir.c_str());
+                snprintf(entry.name, sizeof(entry.name), "%s", path.substr(slash_pos + 1).c_str());
+            }
+        }
+
+        struct tm tm = *localtime(&file_stat.st_mtim.tv_sec);
+        entry.modified.day = tm.tm_mday;
+        entry.modified.month = tm.tm_mon + 1;
+        entry.modified.year = tm.tm_year + 1900;
+        entry.modified.hours = tm.tm_hour;
+        entry.modified.minutes = tm.tm_min;
+        entry.modified.seconds = tm.tm_sec;
+
+        if (S_ISDIR(file_stat.st_mode))
+        {
+            entry.isDir = true;
+            entry.file_size = 0;
+            snprintf(entry.display_size, sizeof(entry.display_size), "%s", lang_strings[STR_FOLDER]);
+        }
+        else
+        {
+            entry.isDir = false;
+            entry.file_size = file_stat.st_size;
+            DirEntry::SetDisplaySize(&entry);
+        }
+
+        return entry;
+    }
+
+
     std::vector<std::string> ListFiles(const std::string &path)
     {
         DIR *fd = opendir(path.c_str());

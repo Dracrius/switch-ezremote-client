@@ -11,6 +11,8 @@ int gui_mode = GUI_MODE_BROWSER;
 
 namespace GUI
 {
+	char* argv = "";
+
 	static EGLDisplay s_display = EGL_NO_DISPLAY;
 	static EGLContext s_context = EGL_NO_CONTEXT;
 	static EGLSurface s_surface = EGL_NO_SURFACE;
@@ -337,12 +339,14 @@ namespace GUI
 		return true;
 	}
 
-	int RenderLoop(void)
+    int RenderLoop(void)
 	{
 		if (!appletMainLoop())
             return false;
 
 		Windows::Init();
+		Windows::HandleArgv(argv);
+
 		while (!done)
 		{
 			u64 up;

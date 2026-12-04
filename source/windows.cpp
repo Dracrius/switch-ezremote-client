@@ -121,6 +121,22 @@ namespace Windows
         Actions::RefreshLocalFiles(false);
     }
 
+    void HandleArgv(char* argv)
+    {
+        int err = 0;
+        std::string argPath = argv;
+        selected_local_file = FS::PathDir(argPath, &err);
+        
+        if(err != 1)
+        {
+            OpenLocalItem(selected_local_file);
+        }
+        else //If not a valid path ignore
+        {
+            return;
+        }
+    }
+
     void HandleWindowInput(u64 pad)
     {
         ImGuiIO &io = ImGui::GetIO();
@@ -177,6 +193,33 @@ namespace Windows
         }
 
         pad_prev = pad;
+    }
+
+    void OpenLocalItem(DirEntry item)
+    {
+        selected_local_file = item;
+        saved_selected_browser = LOCAL_BROWSER;
+        if (item.isDir)
+        {
+            selected_action = ACTION_CHANGE_LOCAL_DIRECTORY;
+        }
+        else
+        {
+            std::string filename = Util::ToLower(selected_local_file.name);
+            size_t dot_pos = filename.find_last_of(".");
+            if (dot_pos != std::string::npos)
+            {
+                std::string ext = filename.substr(dot_pos);
+                if (image_file_extensions.find(ext) != image_file_extensions.end())
+                {
+                    selected_action = ACTION_VIEW_LOCAL_IMAGE;
+                }
+                else if (text_file_extensions.find(ext) != text_file_extensions.end())
+                {
+                    selected_action = ACTION_LOCAL_EDIT;
+                }
+            }
+        }
     }
 
     void SetModalMode(bool modal)
@@ -522,29 +565,7 @@ namespace Windows
             }
             if (ImGui::Selectable(item.name, false, ImGuiSelectableFlags_SpanAllColumns, ImVec2(609, 0)))
             {
-                selected_local_file = item;
-                saved_selected_browser = LOCAL_BROWSER;
-                if (item.isDir)
-                {
-                    selected_action = ACTION_CHANGE_LOCAL_DIRECTORY;
-                }
-                else
-                {
-                    std::string filename = Util::ToLower(selected_local_file.name);
-                    size_t dot_pos = filename.find_last_of(".");
-                    if (dot_pos != std::string::npos)
-                    {
-                        std::string ext = filename.substr(dot_pos);
-                        if (image_file_extensions.find(ext) != image_file_extensions.end())
-                        {
-                            selected_action = ACTION_VIEW_LOCAL_IMAGE;
-                        }
-                        else if (text_file_extensions.find(ext) != text_file_extensions.end())
-                        {
-                            selected_action = ACTION_LOCAL_EDIT;
-                        }
-                    }
-                }
+                OpenLocalItem(item);
             }
             ImGui::PopID();
             if (ImGui::IsItemFocused())

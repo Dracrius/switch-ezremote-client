@@ -80,6 +80,12 @@ int main(int argc, char* argv[])
 	// dbglogger_init();
 	// dbglogger_log("If you see this you've set up dbglogger correctly.");
 
+  // Check for launch arg of a file to open/edit
+	if (argc > 1)
+	{
+		GUI::argv = argv[1]; // Hand off the file path from the arg
+	}
+
   GUI::RenderLoop();
 
   Services::Exit();

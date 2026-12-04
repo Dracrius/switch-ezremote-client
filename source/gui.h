@@ -12,6 +12,8 @@ extern int gui_mode;
 
 namespace GUI
 {
+    extern char* argv;
+
     int RenderLoop(void);
     bool Init(FontType font_type);
     bool SwapBuffers(void);

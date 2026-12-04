@@ -50,6 +50,8 @@ namespace FS
     std::vector<std::string> ListFiles(const std::string &path);
     std::vector<DirEntry> ListDir(const std::string &path, int *err);
 
+    DirEntry PathDir(const std::string &path, int *err);
+
     void Sort(std::vector<DirEntry> &list);
 
     int hasEndSlash(const char *path);
