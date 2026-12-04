@@ -129,6 +129,12 @@ namespace Windows
         
         if(err != 1)
         {
+            if(!selected_local_file.isDir)
+            {
+                std::string folderPath = selected_local_file.directory;
+                DirEntry argFolder = FS::PathDir(folderPath, &err);
+                Actions::HandleChangeLocalDirectory(argFolder);
+            }
             OpenLocalItem(selected_local_file);
         }
         else //If not a valid path ignore
