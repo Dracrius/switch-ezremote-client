@@ -69,6 +69,7 @@ bool set_focus_to_connect = false;
 char extract_zip_folder[256];
 char zip_file_path[384];
 bool show_settings = false;
+bool launchArgv = false;
 
 // Editor variables
 std::vector<std::string> edit_buffer;
@@ -129,17 +130,18 @@ namespace Windows
         
         if(err != 1)
         {
+            launchArgv = true;
+
             if(!selected_local_file.isDir)
             {
                 std::string folderPath = selected_local_file.directory;
                 DirEntry argFolder = FS::PathDir(folderPath, &err);
                 Actions::HandleChangeLocalDirectory(argFolder);
+                set_focus_to_local = true;
+                sprintf(local_file_to_select, selected_local_file.name);
             }
             OpenLocalItem(selected_local_file);
-        }
-        else //If not a valid path ignore
-        {
-            return;
+            ExecuteActions();
         }
     }
 
@@ -1417,6 +1419,7 @@ namespace Windows
                 if (ImGui::Button(id, ImVec2(635, 0)))
                 {
                     editor_inprogress = false;
+                    launchArgv = false;
                     SetModalMode(false);
                     ImGui::CloseCurrentPopup();
                 }
@@ -1441,6 +1444,7 @@ namespace Windows
                         }
                     }
                     editor_inprogress = false;
+                    launchArgv = false;
                     SetModalMode(false);
                     ImGui::CloseCurrentPopup();
                 }
@@ -1651,6 +1655,7 @@ namespace Windows
                 if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false))
                 {
                     view_image = false;
+                    launchArgv = false;
                     SetModalMode(false);
                     Textures::Free(texture);
                     ImGui::CloseCurrentPopup();
@@ -1669,14 +1674,18 @@ namespace Windows
 
         if (ImGui::Begin("ezRemote Client", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoScrollbar))
         {
-            ConnectionPanel();
-            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 3);
-            BrowserPanel();
-            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 3);
-            StatusPanel();
-            ShowSettingsDialog();
-            ShowProgressDialog();
-            ShowActionsDialog();
+            if(!launchArgv)
+            {
+                ConnectionPanel();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 3);
+                BrowserPanel();
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 3);
+                StatusPanel();
+                ShowSettingsDialog();
+                ShowProgressDialog();
+                ShowActionsDialog();
+            }
+
             ShowEditorDialog();
             ShowImageDialog();
         }
